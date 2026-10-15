@@ -35,3 +35,6 @@ build/
 *.env
 *.p12
 docker-compose.dev.yml
+.env
+.env
+.env

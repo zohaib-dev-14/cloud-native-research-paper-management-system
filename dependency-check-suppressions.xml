@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd https://dependency-check.github.io/DependencyCheck/dependency-suppression.1.4.xsd">
+
+    <!-- Suppress all kotlin-stdlib variants (including -jdk7, -jdk8, -common) for CVE-2026-53914 -->
+    <suppress until="2027-01-12Z">
+        <notes><![CDATA[
+        Reviewed 2026-10-12.
+        False positive: advisory identifies kotlin-gradle-plugin, but scanner flags kotlin-stdlib/jdk7 variants.
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.jetbrains\.kotlin/kotlin-stdlib.*$</packageUrl>
+        <cve>CVE-2026-53914</cve>
+    </suppress>
+
+    <!-- Suppress kotlin-stdlib-common version false positive for CVE-2020-29582 -->
+    <suppress until="2027-01-12Z">
+        <notes><![CDATA[
+        Reviewed 2026-10-12.
+        Fixed in 1.4.21, project uses 1.9.10. Version-related false positive.
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.jetbrains\.kotlin/kotlin-stdlib-common@1\.9\.10$</packageUrl>
+        <cve>CVE-2020-29582</cve>
+    </suppress>
+
+    <!-- Suppress spring-boot-devtools false positive for CVE-2022-31691 -->
+    <suppress until="2027-01-12Z">
+        <notes><![CDATA[
+        Reviewed 2026-10-12.
+        False positive: CVE-2022-31691 affects Spring Tools IDE plugin, not spring-boot-devtools runtime JAR.
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.springframework\.boot/spring-boot-devtools@4\.1\.1$</packageUrl>
+        <cve>CVE-2022-31691</cve>
+    </suppress>
+
+</suppressions>

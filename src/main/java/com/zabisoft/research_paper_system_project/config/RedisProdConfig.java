@@ -10,7 +10,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 @Configuration
-@Profile("prod")
+@Profile("local")
 public class RedisProdConfig {
     @Bean
     LettuceClientConfigurationBuilderCustomizer sslCustomizer() {
