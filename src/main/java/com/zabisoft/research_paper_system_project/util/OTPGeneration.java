@@ -1,10 +1,10 @@
 package com.zabisoft.research_paper_system_project.util;
 
-import java.util.Random;
+import java.security.SecureRandom;
 
 public class OTPGeneration {
+    private static final SecureRandom random = new SecureRandom();
     public static String generateOTP() {
-        Random random = new Random();
         // 6 digits + value
         int otp = 100000 + random.nextInt(900000);
         return String.valueOf(otp);

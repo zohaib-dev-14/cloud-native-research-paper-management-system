@@ -20,7 +20,7 @@ public class TemporaryPasswordGenerator implements CommandLineRunner {
                 UUID.randomUUID()
         );
         System.out.println(
-                passwordEncoder.encode("AIReviewer2026")
+
         );
     }
 }

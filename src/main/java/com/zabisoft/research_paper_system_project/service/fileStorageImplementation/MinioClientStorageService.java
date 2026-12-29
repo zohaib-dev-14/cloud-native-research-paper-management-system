@@ -7,6 +7,7 @@ import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ import java.util.UUID;
 import static com.zabisoft.research_paper_system_project.util.FileConstants.MAX_FILE_SIZE;
 import static com.zabisoft.research_paper_system_project.util.FileConstants.UPLOAD_DIR;
 
+@Slf4j
 @Service
 @Profile("local")
 @RequiredArgsConstructor
@@ -93,6 +95,7 @@ public class MinioClientStorageService implements FileStorageService {
             // return object key
             return uniqueFileName;
         } catch (Exception e) {
+            log.error("PDF storage failed", e);
             throw new FileStorageException(
                     "Failed to store PDF file"
             );

@@ -2,6 +2,7 @@ package com.zabisoft.research_paper_system_project.interfaces;
 
 import com.zabisoft.research_paper_system_project.dto.AssignReviewerRequest;
 import com.zabisoft.research_paper_system_project.enums.Expertise;
+import com.zabisoft.research_paper_system_project.enums.Role;
 import com.zabisoft.research_paper_system_project.response.AdminReviewResponse;
 import com.zabisoft.research_paper_system_project.response.PageResponse;
 import com.zabisoft.research_paper_system_project.response.PaperResponse;
@@ -20,7 +21,7 @@ public interface AdminService {
             int size,
             Expertise expertise
     );
-    ReviewerResponse getReviewerById(UUID reviewerId);
+    ReviewerResponse getReviewerByIdAndRole(UUID reviewerId);
     void assignReviewer(AssignReviewerRequest assignReviewerRequest);
     PageResponse<AdminReviewResponse> getPaperReviews(
             UUID paperId,

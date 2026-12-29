@@ -29,8 +29,14 @@
         Reviewed 2026-10-12.
         False positive: CVE-2022-31691 affects Spring Tools IDE plugin, not spring-boot-devtools runtime JAR.
         ]]></notes>
-        <packageUrl regex="true">^pkg:maven/org\.springframework\.boot/spring-boot-devtools@4\.1\.1$</packageUrl>
+        <packageUrl regex="true">^pkg:maven/org\.springframework\.boot/spring-boot-devtools@4\.2\.1$</packageUrl>
         <cve>CVE-2022-31691</cve>
     </suppress>
 
+    <suppress until="2027-02-01Z">
+        <notes>DOMPurify inside Swagger UI 5.36.0. SAFE_FOR_TEMPLATES not enabled. Recheck on upgrade.</notes>
+        <packageUrl regex="true">^pkg:javascript/DOMPurify@3\.4\.17$</packageUrl>
+        <cve>CVE-2026-144292</cve>
+        <cve>CVE-2026-140391</cve>
+    </suppress>
 </suppressions>

@@ -1,0 +1,9 @@
+# Ignored: Upstream MinIO DoS in pgsty/silo dev mock container
+# Owner: Security Team
+# Expires: 2027-01-31
+CVE-2026-39414
+exp:2027-02-01
+
+# CVE-2026-142242: Not vulnerable - app strictly uses JWS (parseSignedClaims); JWE decryption/decompression is not used.
+CVE-2026-142242
+exp:2027-02-01

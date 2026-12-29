@@ -10,6 +10,8 @@ import com.zabisoft.research_paper_system_project.response.GenericApiResponse;
 import com.zabisoft.research_paper_system_project.response.ReviewerResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,9 +36,10 @@ public class AdminController {
             description = "Returns papers pending review."
     )
     public ResponseEntity<PageResponse<PaperResponse>> getPendingPapers(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "page must be 0 or greater") int page,
+            @RequestParam(defaultValue = "5") @Min(1) @Max(100) int size,
             @RequestParam(required = false) PaperStatus paperStatus
+
             ) {
         return ResponseEntity.status(200).body(
                 adminService.getPapers(page, size, paperStatus)
@@ -115,7 +118,7 @@ public class AdminController {
             @PathVariable UUID reviewerId
     ) {
         return ResponseEntity.status(200).body(
-                adminService.getReviewerById(reviewerId)
+                adminService.getReviewerByIdAndRole(reviewerId)
         );
     }
     @PostMapping("/assign-reviewer")

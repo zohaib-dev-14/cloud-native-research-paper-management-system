@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    image: research-app:latest
+    image: research-paper:latest
     container_name: springboot-app
 
 
@@ -18,7 +18,10 @@ services:
       SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: true
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SPRING_PROFILES_ACTIVE: local
-#      REVIEWER_NAME: ${REVIEWER_NAME}
+      SPRING_DATA_REDIS_SSL_ENABLED: true
+      SPRING_DATA_REDIS_TIMEOUT: 5000ms
+      SPRING_DATA_REDIS_REPOSITORIES_ENABLED: true
+      #      REVIEWER_NAME: ${REVIEWER_NAME}
 #      REVIEWER_EMAIL: ${REVIEWER_EMAIL}
 #      REVIEWER_PASSWORD: ${REVIEWER_PASSWORD}
 
@@ -28,6 +31,9 @@ services:
       SPRING_DATA_REDIS_HOST: ${REDIS_HOST}
       SPRING_DATA_REDIS_PORT: ${REDIS_PORT}
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SERVER_ERROR_INCLUDE-STACKTRACE: never
+      SERVER_ERROR_INCLUDE-MESSAGE: never
+      SERVER_ERROR_INCLUDE-EXCEPTION: false
 
       JWT_SECRET: ${JWT_SECRET}
 
@@ -79,8 +85,7 @@ services:
 #      - POSTGRES_DB=${DB_NAME}
 #      - POSTGRES_USER=${DB_USERNAME}
 #      - POSTGRES_PASSWORD=${DB_PASSWORD}
-#
-#    ports:
+#z
 #      - "5433:5432"
 #    volumes:
 #      - postgres_data:/var/lib/postgresql/data
@@ -91,9 +96,9 @@ services:
 #      retries: 5
 #    restart: always
 
-  minio:
-    image: minio/minio:latest
-    container_name: minio_storage
+  silo:
+    image: zohaibsaraj/silo:2026.12.28@sha256:05c39150a8afa3701e410c9ee86f03fd65e3f9b971aaa36f5c7d719b35ad90bd
+    container_name: silo_storage
     ports:
       - "9000:9000"
       - "9001:9001"
@@ -110,7 +115,7 @@ services:
     volumes:
       - minio_data:/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "silo", "healthcheck", "ready"]
       interval: 10s
       timeout: 5s
       retries: 5
