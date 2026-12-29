@@ -1,73 +1,128 @@
+#name: Deploy to EC2 Server
+#
+#on:
+#  workflow_run:
+#    workflows: ["Build and Push Docker Image"]
+#    types: [completed]
+#    branches: [main]
+#
+#jobs:
+#  deploy:
+#    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+#    # runs-on: ubuntu-latest
+#    runs-on: self-hosted
+#
+#    steps:
+#
+#      - name: Deploy to EC2 Server
+##        uses: appleboy/ssh-action@v1.0.3
+##        with:
+#
+##          host: ${{ secrets.EC2_HOST }}
+##          username: ec2-user
+##          key: ${{ secrets.EC2_KEY }}
+##          port: 22
+#
+#        run: |
+#
+#            echo "==============================="
+#            echo "CONNECTED TO EC2 SERVER"
+#            echo "==============================="
+#
+#            cd ~/scholarflow-prod
+#
+#            echo "==============================="
+#            echo "CLEANUP UNUSED IMAGES"
+#            echo "==============================="
+#
+#            sudo docker image prune -f
+#
+#
+#            echo "==============================="
+#            echo "STOPPING OLD CONTAINERS"
+#            echo "==============================="
+#
+#            sudo docker compose -f docker-compose.prod.yml down
+#
+#            echo "==============================="
+#            echo "PULLING LATEST DOCKER IMAGE"
+#            echo "==============================="
+#
+#            sudo docker pull zohaibsaraj/research-app:latest
+#
+#            echo "==============================="
+#            echo "STARTING CONTAINERS"
+#            echo "==============================="
+#
+#            sudo docker compose -f docker-compose.prod.yml up -d
+#
+#            echo "==============================="
+#            echo "RUNNING CONTAINERS"
+#            echo "==============================="
+#
+#            sudo docker ps
+#
+#            echo "==============================="
+#            echo "DOCKER LOGS"
+#            echo "==============================="
+#
+#            sudo docker logs springboot-app --tail 50
+#
+#            echo "==============================="
+#            echo "DEPLOYMENT FINISHED"
+#            echo "==============================="
+
+
 name: Deploy to EC2 Server
 
 on:
   workflow_run:
     workflows: ["Build and Push Docker Image"]
-    types:
-      - completed
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
 
 jobs:
-
   deploy:
-#    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: self-hosted
-
+    env:
+      IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
     steps:
-     
-      - name: Deploy to EC2 Server
-#        uses: appleboy/ssh-action@v1.0.3
-#        with:
-
-#          host: ${{ secrets.EC2_HOST }}
-#          username: ec2-user
-#          key: ${{ secrets.EC2_KEY }}
-#          port: 22
-
+      - name: Deploy
         run: |
+          set -euo pipefail
+          cd ~/scholarflow-prod
 
-            echo "==============================="
-            echo "CONNECTED TO EC2 SERVER"
-            echo "==============================="
+          # Rollback ke liye purana running image tag save karein
+          PREV_IMAGE=$(sudo docker inspect -f '{{.Config.Image}}' springboot-app 2>/dev/null || true)
+          PREV_TAG="${PREV_IMAGE##*:}"
 
-            cd ~/scholarflow-prod
+          compose() { sudo IMAGE_TAG="$1" docker compose -f docker-compose.prod.yml "${@:2}"; }
 
-            echo "==============================="
-            echo "CLEANUP UNUSED IMAGES"
-            echo "==============================="
+          compose "$IMAGE_TAG" pull
+          compose "$IMAGE_TAG" up -d
 
-            sudo docker image prune -f
-            
-            
-            echo "==============================="
-            echo "STOPPING OLD CONTAINERS"
-            echo "==============================="
+          for i in $(seq 1 36); do
+            status=$(sudo docker inspect -f '{{.State.Health.Status}}' springboot-app)
+            if [ "$status" = "healthy" ]; then
+              echo "App healthy: $IMAGE_TAG"
+              sudo docker image prune -af --filter "until=168h"
+              exit 0
+            fi
+            sleep 5
+          done
 
-            sudo docker compose -f docker-compose.prod.yml down
+          echo "Health check failed for $IMAGE_TAG"
+          sudo docker logs springboot-app --tail 100
 
-            echo "==============================="
-            echo "PULLING LATEST DOCKER IMAGE"
-            echo "==============================="
-
-            sudo docker pull zohaibsaraj/research-app:latest
-
-            echo "==============================="
-            echo "STARTING CONTAINERS"
-            echo "==============================="
-
-            sudo docker compose -f docker-compose.prod.yml up -d
-
-            echo "==============================="
-            echo "RUNNING CONTAINERS"
-            echo "==============================="
-
-            sudo docker ps
-
-            echo "==============================="
-            echo "DOCKER LOGS"
-            echo "==============================="
-
-            sudo docker logs springboot-app --tail 50
-
-            echo "==============================="
-            echo "DEPLOYMENT FINISHED"
-            echo "==============================="
+          if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "$IMAGE_TAG" ]; then
+            echo "Rolling back to previous image tag: $PREV_TAG"
+            compose "$PREV_TAG" up -d
+          fi
+          exit 1
