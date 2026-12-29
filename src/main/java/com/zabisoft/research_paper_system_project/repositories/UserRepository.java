@@ -34,5 +34,5 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     Page<User> findReviewerByRole(Role role, Pageable pageable);
 
-    Optional<User> findReviewerById(UUID reviewerId);
+    Optional<User> findByIdAndRole(UUID id, Role role);
 }

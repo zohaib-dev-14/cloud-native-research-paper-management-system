@@ -23,19 +23,18 @@ import org.springframework.web.bind.annotation.*;
         description = "APIs for OTP verification and password recovery."
 )
 public class OTPController {
-    private final OTPService otpService;
 
+    private final OTPService otpService;
 
     @PostMapping("/resend-registration-otp")
     @Operation(
             summary = "Resend Registration OTP",
             description = "Resends registration OTP."
     )
+
     public ResponseEntity<GenericApiResponse> resendOTP(@Valid @RequestBody SendOTPRequest sendOTPRequest) {
-        return ResponseEntity.status(200).body(otpService.resendRegistrationOTP(sendOTPRequest));
+        return ResponseEntity.ok(otpService.resendRegistrationOTP(sendOTPRequest));
     }
-
-
 
     @PostMapping("/forgot-password")
     @Operation(
