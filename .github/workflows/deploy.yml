@@ -108,7 +108,8 @@ jobs:
             "export IMAGE_TAG=\($tag)",
             "docker compose -f docker-compose.prod.yml pull",
             "docker compose -f docker-compose.prod.yml down",
-            "docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 180"
+            "docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 180",
+            "docker image prune -af --filter until=168h"
           ]}')
 
           ID=$(aws ssm send-command \
