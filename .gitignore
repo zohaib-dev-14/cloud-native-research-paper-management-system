@@ -52,3 +52,7 @@ sbome.json
 *-report.json
 report.sarif
 tree.txt
+
+
+#Exception
+!src/test/resources/application-test.properties
