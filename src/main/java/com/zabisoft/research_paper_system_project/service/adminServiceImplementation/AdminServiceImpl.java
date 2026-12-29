@@ -156,9 +156,9 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional(readOnly = true)
-    public ReviewerResponse getReviewerById(UUID reviewerId) {
+    public ReviewerResponse getReviewerByIdAndRole(UUID reviewerId) {
 
-        User reviewer = userRepository.findReviewerById(reviewerId).orElseThrow(
+        User reviewer = userRepository.findByIdAndRole(reviewerId, Role.REVIEWER).orElseThrow(
                 () -> new RuntimeException("Reviewer not found")
         );
 
